@@ -1,0 +1,17 @@
+{
+  "name": "dangshan",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "mkdir -p work && node build.mjs && node facade.mjs",
+    "test": "npm run build && node test-refine.mjs && node test-ground.mjs && node test-schools.mjs && node test-school-links.mjs && node test-landmarks.mjs && node test-gate.mjs && node test-compounds.mjs && node test-estate-drive.mjs && node test-pilot.mjs && node test-river.mjs && node test-ziwei.mjs && node test-route.mjs && node test-routing.mjs && node test-citydrive.mjs && node test-district.mjs && node test-lanes.mjs && node test-walk.mjs && node test-lanes.mjs --ring && node test-jt-gait.mjs && node test-jt-traffic.mjs && node test-city-edition.mjs && node test-mobility.mjs",
+    "test:legacy": "npm run build && node test-gate.mjs && node test-compounds.mjs && node test-estate-drive.mjs && node test-s9t.mjs work/play.html && node test-route.mjs && node test-citydrive.mjs && node test-routing.mjs && node test-district.mjs && node test-lanes.mjs && node test-lanes.mjs --ring && node test-walk.mjs && node test-camera.mjs work/play.html && node test-parkmap.mjs work/play.html && node regression.mjs && node test-district-ui.mjs work/play.html && node mobile-test.mjs work/play.html && node venue-test.mjs work/play.html && node offline.mjs work/play.html",
+    "verify:ui": "npm run build && node test-connected-ui.mjs && node test-school-ui.mjs && node review-river.mjs && node review-ziwei.mjs && node review-streets.mjs && node test-screen.mjs && node offline.mjs work/play.html && node city-accept.mjs && node test-mobility-ui.mjs && node test-landmarks-ui.mjs && node test-plazas.mjs && node test-markets.mjs",
+    "release": "npm test && python3 -B release.py"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "three": "^0.180.0"
+  }
+}

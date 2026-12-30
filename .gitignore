@@ -1,0 +1,8 @@
+node_modules/
+work/
+.release-dir
+.DS_Store
+__pycache__/
+*.blend1
+*.blend2
+.env*

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>砀山环城河漫游</title>
+<style>/*css*/</style>
+</head>
+<body>
+<canvas id="world" aria-label="砀山城区驾驶场景"></canvas>
+<div id="hud">
+ <div id="overviewRoute" hidden>
+  <svg width="100%" height="100%"><path fill="none" stroke="#ffcf69" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>
+  <button id="runSchools" class="glass">试驾　<span>老砀中 → 新砀中</span></button>
+  <button id="runSecond" class="glass">试驾　<span>老二中 → 新二中</span></button>
+ </div>
+ <div id="street" class="glass">
+  <svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true">
+   <defs><path id="petal" d="M24 19C20 18 15 11 18 6Q21 2 24 5Q27 2 30 6C33 11 28 18 24 19Z"/></defs>
+   <g fill="#fffcee"><use href="#petal"/><use href="#petal" transform="rotate(72 24 24)"/><use href="#petal" transform="rotate(144 24 24)"/><use href="#petal" transform="rotate(216 24 24)"/><use href="#petal" transform="rotate(288 24 24)"/></g>
+   <circle cx="24" cy="24" r="4.4" fill="#ffd065"/>
+  </svg>
+  <div><div class="zone">砀山<span></span>环城河</div><strong id="road">北河西路</strong></div>
+ </div>
+ <div id="nav" class="glass" hidden><span id="turn">↑</span><div><b id="dest"></b><small id="remain"></small></div><button id="cancel" title="取消导航">×</button></div>
+ <div id="tools">
+  <button id="freeBtn" class="glass" title="切换自由模式  X"><svg viewBox="0 0 24 24"><path d="M4 11l8-8 8 8-8 8z M4 15l8 7 8-7"/></svg><span>自由模式</span></button>
+  <button class="glass" id="sun" title="切换光照  T" aria-label="切换光照"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2 2m11.6 11.6 2 2M4.2 19.8l2-2M17.8 6.2l2-2"/></svg></button>
+  <button class="glass" id="audio" title="开启声音  B" aria-label="声音"><svg viewBox="0 0 24 24"><path d="M4 9h3l5-4v14l-5-4H4z"/><path id="mute" d="M16 10l5 5m0-5-5 5"/><path id="wave" d="M16 9q3 3 0 6M19 6q6 6 0 12"/></svg></button>
+  <button class="glass" id="camera" title="切换视角  C" aria-label="切换视角"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg></button>
+  <button class="glass" id="full" title="全屏  G" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg></button>
+  <button class="glass" id="help" title="操作说明  H" aria-label="操作说明"><svg viewBox="0 0 24 24"><path d="M7.7 8a4.3 4 0 1 1 6.5 3.4Q12 12.6 12 15m0 4v.3"/></svg></button>
+ </div>
+ <button id="camHome" class="glass" title="第三人称视角回正  Z" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 1.6 6M4 5v6h6"/><path d="m12 9 3 7-3-1.5L9 16z" fill="currentColor" stroke="none"/></svg>
+  <span id="camHomeLabel">回正</span><kbd>Z</kbd>
+ </button>
+ <button class="glass" id="alumni" title="梨花广场、街市与城区各校区  Y"><svg viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5zM6 11v6q6 4 12 0v-6m3-1v7"/></svg>全城看校区<kbd>Y</kbd></button>
+ <button class="glass" id="switchRide" title="选择交通工具  J">换乘 <kbd>J</kbd></button>
+ <button class="glass" id="autoBoat" hidden>环河巡航</button>
+ <button id="trip" class="glass" hidden title="停止巡游  L / P"><span>沿河巡游</span><b id="progress">0%</b><span>结束 ×</span></button>
+ <div id="toast" role="status" hidden></div>
+ <button id="miniwrap" aria-label="打开地图" title="打开全城地图  M">
+  <canvas id="mini" width="420" height="420"></canvas>
+  <span><kbd>M</kbd> 全城地图</span>
+ </button>
+ <div id="exploreBar" class="glass">
+  <button id="overviewBtn"><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/><path d="M7 12l5-4 5 4-5 4Z"/></svg>全景</button>
+  <button id="ziweiBtn">紫薇公馆</button><button id="waterBtn" title="切换在水一方南、北区">在水一方</button><button id="goldBtn">中国黄金</button><button id="siteBtn">帝景水岸</button><button id="surveyBtn" title="正俯视校准 K">校准</button><button id="mallBtn"><svg viewBox="0 0 24 24"><path d="M4 20V7l10-3v16M14 10h6v10M8 9v1m0 3v1M2 20h20"/></svg>看万达</button>
+ </div>
+ <div id="orbitTools">
+  <button id="northBtn" class="glass" aria-label="正北朝上" title="正北朝上"><svg viewBox="0 0 32 32"><path fill="#ff7463" d="M16 1 9 16h14Z"/><path fill="#fff" d="M16 31 9 16h14Z"/></svg></button>
+  <div class="glass"><button id="zoomIn" title="放大">+</button><button id="zoomOut" title="缩小">−</button></div>
+ </div>
+ <div id="freeTip" class="glass"></div>
+ <div id="pad">
+  <div><button data-key="KeyA" aria-label="左转">‹</button><button data-key="KeyD" aria-label="右转">›</button></div>
+  <div><button data-key="KeyS">倒车</button><button data-key="KeyW">前进</button></div>
+ </div>
+ <div id="hints" class="glass">
+  <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 驾驶</span>
+  <span><kbd>空格</kbd> 刹车</span>
+  <button id="walk"><kbd>F</kbd> 下车</button>
+  <button id="swap"><kbd>C</kbd> 视角</button>
+  <button id="reset"><kbd>R</kbd> 复位</button>
+ </div>
+ <div id="dial"><canvas id="gauge" width="420" height="378"></canvas><div id="readout"><b id="km">0</b><span>KM/H</span></div><div id="odometer"><b id="gear">P</b><span id="distance">0.00 km</span></div></div>
+ <button id="getout" class="glass" hidden>下车</button>
+ <button id="backcar" class="glass" hidden><kbd>F</kbd> 返回车内</button>
+ <button id="credit">© OpenStreetMap contributors · Overture Maps Foundation</button>
+</div>
+<div id="overlay" hidden>
+ <section id="mapPanel" hidden>
+  <div id="mapArea"><canvas id="bigmap" width="1800" height="1440"></canvas>
+   <div id="layers"><button id="basic" class="chosen">街道</button><button id="sat">卫星</button></div>
+   <div id="source">© OpenStreetMap contributors · Overture Maps Foundation</div>
+  </div>
+  <aside>
+   <div class="eyebrow">安徽省　宿州市</div><h1 id="atlasName">砀山环城河</h1>
+   <p id="mapIntro">点选地图上的道路，或选择下方地点。</p>
+   <nav id="categories" aria-label="地图筛选"><button id="worldTab" aria-pressed="false">全城</button><button id="placesTab" aria-pressed="true">老城</button><button id="districtTab" aria-pressed="false">主城</button><button id="storeTab" aria-pressed="false">实地商户</button><button id="parkTab" aria-pressed="false">公园</button><button id="compoundTab" aria-pressed="false">院落</button></nav>
+   <div id="stationPanel" hidden>
+    <div id="campuses"></div>
+    <div id="stationInfo"></div>
+    <div class="stationActions"><button id="schoolGuide">导航到南门</button><button id="homeGuide">导航回隅子口</button></div>
+    <button id="schoolTour">试驾 · 老砀中至新砀中</button>
+    <button id="secondTour">试驾 · 老二中至新二中</button>
+    <div id="schoolPoints"></div>
+    <div id="schoolChoice"></div>
+    <div class="stationActions">
+     <button id="visit">看近景</button><button id="foot">在这里步行</button>
+     <button id="fly">俯瞰校园</button><button id="drive">直达南门</button>
+    </div>
+    <div id="stationLinks"><button id="where">三维全景</button><button id="toCity">直达隅子口 ↗</button></div>
+   </div>
+   <div id="points"></div><div id="districtPoints" hidden></div><div id="venues" hidden></div><div id="parkPoints" hidden></div><div id="compoundPoints" hidden></div>
+   <div id="compoundKey" hidden><span>院内道路</span><span>地图门标</span><span>道路接入口</span></div>
+   <div id="parkKey" hidden><span>红道</span><span>蓝道</span><span>栈桥</span><span>院内支路</span></div><div id="venueInfo" hidden></div>
+   <div id="choice"><strong id="selected"></strong><span id="routeL"></span></div>
+   <div class="actions"><button id="go">导航</button><button id="teleport">直接前往</button></div>
+   <button id="overlook" hidden>俯瞰院落</button>
+   <button id="stroll" hidden>到这里步行</button>
+   <button id="tour">沿河自动巡游　·　3.18 km</button>
+   <button id="cancelRoute" hidden>结束当前导航</button>
+  </aside>
+  <button class="x" title="关闭地图  M">×</button>
+ </section>
+ <section id="instructions" hidden>
+  <div class="eyebrow">砀山　/　环城河漫游</div>
+  <h1>驾驶与探索</h1>
+  <p>每次打开可选汽车、自行车、摩托车、快艇或游船。按 J 换乘。水上按 P 从北关出发沿环城河巡航，按 R 回航道，按 F 回到换乘前的陆上位置。桥形及尺寸按游戏通行设计。</p>
+  <p>点左上角「全城漫游」可选梨花广场、北关牌楼、梨王阁、万达广场、砀山南站、音乐喷泉、文化街小吃街和金悦城夜市。街市分别从日落和入夜开始，按 T 可切换时间。选梨花广场后点「试驾」，可从隅子口经东升路到达广场北侧。选「音乐喷泉」后点「开音乐」，按 T 切换日落和入夜。五瓣主楼和南站的平面按影像推绘，喷泉为模拟演出，芦苇河湾及连接路位置为示意。</p>
+  <p>按 Y 或点「全城看校区」俯瞰整张三维地图，拖动、缩放或点地名查看。向西可经老二中前往新二中，向东可选砀中试驾，从隅子口出发，经东关桥、人民东路和老砀中，沿连接路驶入陇海路，右转到新砀中南门对面。按方向键可接管，按 F 下车步行进校。连接路为游戏示意，沿线街区暂留空。按 M 可从当前位置导航，校园开放室外场景。</p>
+  <p>实小本部可从北门穿楼入校，西关小学和六中在原街巷内。古城小学、三小和砀师附小新校区按候选地块推绘。一小取梨花校区，四中取高中部，五中按东关老校址推绘，位置待核。老二中取西关旧址推绘。校址和楼群参考卫星影像、竣工航拍与校史照片。学校与店铺的年代、位置、楼层及外观存在估计，限游戏游览。大地图可查看相对方位和卫星图。学校资料见随附的校园校绘记录及二中校区预查。</p>
+  <p>地图「主城」中的北关牌楼和西关牌楼都可以驾车穿过。选西关牌楼可从人民西路口沿宴嬉路向北直行。位置参考 Google、百度卫星图与照片，尺寸及细节为估计。</p>
+  <p>驾驶默认使用第三人称视角。拖动鼠标或单指滑动可绕车一周、抬高或压低镜头，滚轮或双指捏合可调远近。松手会保留相对车身的角度。点右上方「回正」或按 Z 返回车后。巡游时也能调整视角。</p>
+  <div class="touchHelp"><p>自由模式下，单指拖动平移，双击放大。双指捏合或张开缩放，转动两指改变方向，双指一起上下滑动调整俯角。点指南针可以恢复北朝上。</p><p>点「看万达」从正门开始观察。点「全景」纵览扩建区域，地图里选「主城」前往古城。点「地图」查找地点或开始自动巡游。回到车上后，可同时按住转向和前进键。</p></div>
+  <p>「院落」页用黄色编号标出百度地图有门标的位置，青色编号表示图上看到的道路接入口。点选编号或列表，再选「开到入口」或「俯瞰院落」。青色虚线是院内道路。门标和道路均不代表现场通行权限。</p>
+  <p>在地图的「公园」页，前七处带你看环城河两岸，后三处可探索小区内部支路。驾驶时「直接前往」停在附近车道，自由模式下「查看这里」可俯看公园。点「到这里步行」直接站在步道上，按 F 或点「返回车内」回到附近车道。</p>
+  <p>地图的「主城」页可以前往砀山古城、梨王阁和四条边界道路。按 L 开始全城巡游，按 P 沿河巡游，按方向键可接管驾驶。选「实地商户」可看店铺近景。根据公开地址安排位置，楼栋、门面与门牌朝向为近似还原。其他普通商铺为街景布置。居然之家位于人民中路 2–5 号，外观参考高德商户展示图。卫星底图拍摄于 2026 年 11 月 29 日，分辨率为 10 米，部分地块的现状已有变化。</p>
+  <div class="bindings"><div><kbd>X</kbd> 切换自由模式</div><div><kbd>右键拖动</kbd> 旋转或调整俯仰</div>
+   <div><kbd>W S</kbd> 加速、刹车及倒车</div><div><kbd>A D</kbd> 左右转向</div>
+   <div><kbd>空格</kbd> 手刹</div><div><kbd>Shift</kbd> 提速或奔跑</div>
+   <div><kbd>C</kbd> 切换五种驾驶视角</div><div><kbd>鼠标</kbd> 拖动环视，滚轮变焦</div>
+   <div><kbd>Q E</kbd> 第三人称左右环视</div><div><kbd>Z</kbd> 切回第三人称并回正</div>
+   <div><kbd>F</kbd> 下车步行或返回车内</div><div><kbd>R</kbd> 回到最近道路</div>
+   <div><kbd>M</kbd> 地图、导航和传送</div><div><kbd>T</kbd> 晴天和黄昏</div>
+   <div><kbd>L</kbd> 全城巡游　<kbd>P</kbd> 沿河巡游</div><div><kbd>方向键</kbd> 随时接管巡游</div>
+   <div><kbd>B</kbd> 声音开关</div><div><kbd>G</kbd> 全屏</div>
+   <div><kbd>V</kbd> 显示或隐藏界面</div><div><kbd>H / Esc</kbd> 暂停或继续</div>
+  </div>
+  <p>方向键也能驾驶。步行时用 WASD 移动，拖动鼠标或按左右方向键转头。四关桥已连通河外街区，遇到护栏可倒车或按 R 回到道路。</p>
+  <details><summary>还原范围与数据来源</summary>
+   <p>主城北至梨都路、东至东升路、南至道北路、西至红山路。向东另接新老砀中，向西接新老二中，连接路只作游戏通行。道路和河岸依照公开地图整理，古城街巷及部分外围楼体为推绘。好又多与转角银行参考商户图集，当前业态可能变化。部分街巷、商铺和地标为示意建模。本版对照百度导航、百度及 Google 卫星图，另参考 2026 年 11 月 Sentinel 影像。内置卫星底图分辨率为 10 米，楼高、路宽及出入口细部为估算，不适用于实际交通导航。</p>
+   <p>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture Maps Foundation</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a><br>
+   East Asian Buildings, Qian Shi et al. (2023) · CNBH-10 m, Wanben Wu (2023) · CC BY 4.0，已裁剪、简化与重采样。<br>Contains modified Copernicus Sentinel data 2026.　Sentinel-2B 2026-11-29 · 10 m</p>
+   <button id="downloadData">导出本地场景数据 JSON</button>
+  </details>
+  <button class="x" title="关闭说明">×</button><button id="resume">继续漫游</button>
+ </section>
+</div>
+<div id="depart" role="dialog" aria-modal="true" aria-labelledby="rideTitle" hidden>
+ <section><div class="origin"><i></i> 砀山　/　环城河</div>
+ <h1 id="rideTitle">选一种方式出发</h1>
+ <div id="rides"></div>
+ <footer>途中可点「换乘」或按 J 再选　·　水上可开启环河巡航</footer></section>
+</div>
+<div id="loading"><strong>砀山 · 环城河</strong><span>正在载入古城、街巷与河岸</span></div>
+<!-- THREE_LICENSE -->
+<script>/*bundle*/</script></body></html>
